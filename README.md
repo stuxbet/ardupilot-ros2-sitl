@@ -12,18 +12,15 @@ home) to the goal 2400 m north and 600 m east. The zone itself is not drawn on t
 
 ## What runs where
 
-```
- Windows                       WSL (Debian) > Docker container "ardu-sim"
-+-----------------+           +-----------------------------------------------------+
-| Mission Planner | <-------> | arduplane        the autopilot + a simulated plane  |
-+-----------------+  MAVLink  |    ^                                                |
-                     TCP 5762 |    |  DDS over UDP 2019                             |
-                              | micro_ros_agent  makes ArduPilot the ROS 2 node /ap |
-                              |    ^                                                |
-                              |    |  ROS 2 topics and services                     |
-                              | fw_mission       my node: plans with A*, flies it   |
-                              +-----------------------------------------------------+
-```
+![Animated diagram: Mission Planner on Windows watches arduplane, the autopilot and simulated plane, inside the Docker container ardu-sim. Position flows from arduplane through micro_ros_agent to the fw_mission node, and goals flow back. MAVProxy is attached to arduplane.](docs/architecture.svg)
+
+Teal is the plane's position, about 30 times a second. Amber is the next goal, sent by my
+node, which plans the route with A* and flies it one waypoint at a time. The links:
+
+- Mission Planner and `arduplane`: MAVLink over TCP 5762
+- `arduplane` and `micro_ros_agent`: DDS over UDP 2019, which makes ArduPilot the ROS 2
+  node `/ap`
+- `micro_ros_agent` and `fw_mission`: ROS 2 topics and services
 
 `start_sim.sh` starts `arduplane`, `micro_ros_agent` and MAVProxy (a headless ground
 station the simulator waits for) with one ROS 2 launch file. `fly.sh` builds and starts

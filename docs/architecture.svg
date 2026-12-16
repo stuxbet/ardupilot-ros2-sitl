@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-labelledby="t d">
+<!-- Icons: Tabler Icons, MIT License, Copyright (c) 2020-2024 Pawel Kuna -->
+<title id="t">How the programs fit together</title>
+<desc id="d">Mission Planner on Windows watches arduplane inside the Docker container ardu-sim. Inside the container, position messages flow from arduplane through micro_ros_agent to the fw_mission node, and goals flow back the other way. MAVProxy is attached to arduplane.</desc>
+<style>
+.bg{fill:#fff}
+.zone{fill:none;stroke:#9aa4b0;stroke-dasharray:4 4}
+.cz{fill:#f3f6fa}
+.card{fill:#fff;stroke:#c3ccd6}
+.mine{stroke:#378add;stroke-width:1.6}
+.n{font:600 13px system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#1f2328;text-anchor:middle}
+.s{font:12px system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#59636e}
+.m{text-anchor:middle}
+.st{text-anchor:start}
+.ic{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ln{stroke:#9aa4b0}
+.tp{fill:#eaf3de}
+.tt{font:600 11px system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#3b6d11;text-anchor:middle}
+@keyframes r{0%{transform:translateX(0);opacity:0}15%,85%{opacity:1}100%{transform:translateX(46px);opacity:0}}
+@keyframes l{0%{transform:translateX(0);opacity:0}15%,85%{opacity:1}100%{transform:translateX(-46px);opacity:0}}
+@keyframes w{0%{transform:translateX(0);opacity:0}15%,85%{opacity:1}100%{transform:translateX(-40px);opacity:0}}
+.r{animation:r 1.6s linear infinite both}
+.l{animation:l 1.6s linear infinite both}
+.w{animation:w 1.6s linear infinite both}
+.d4{animation-delay:.4s}
+.d8{animation-delay:.8s}
+@media (prefers-color-scheme:dark){.bg{fill:#0d1117}.zone{stroke:#3d444d}.cz{fill:#151b23}.card{fill:#0d1117;stroke:#3d444d}.mine{stroke:#85b7eb}.n{fill:#e6edf3}.s{fill:#9198a1}.ln{stroke:#3d444d}.tp{fill:#173404}.tt{fill:#c0dd97}}
+@media (prefers-reduced-motion:reduce){.r,.l,.w{animation:none}}
+</style>
+<rect class="bg" width="680" height="320" rx="14"/>
+<rect class="zone" x="8" y="10" width="140" height="268" rx="16"/>
+<text class="s" x="22" y="33">Windows</text>
+<rect class="zone cz" x="168" y="10" width="504" height="268" rx="16"/>
+<text class="s" x="182" y="33">Docker container ardu-sim, inside WSL</text>
+
+<line class="ln" x1="140" y1="130" x2="184" y2="130"/>
+<line x1="308" y1="125" x2="358" y2="125" stroke="#1d9e75"/>
+<line x1="308" y1="135" x2="358" y2="135" stroke="#ef9f27"/>
+<line x1="482" y1="125" x2="532" y2="125" stroke="#1d9e75"/>
+<line x1="482" y1="135" x2="532" y2="135" stroke="#ef9f27"/>
+<line class="ln" x1="246" y1="178" x2="246" y2="214"/>
+<circle class="w d4" cx="182" cy="130" r="3.5" fill="#1d9e75"/>
+<circle class="r" cx="310" cy="125" r="3.5" fill="#1d9e75"/>
+<circle class="l d8" cx="356" cy="135" r="3.5" fill="#ef9f27"/>
+<circle class="r d8" cx="484" cy="125" r="3.5" fill="#1d9e75"/>
+<circle class="l" cx="530" cy="135" r="3.5" fill="#ef9f27"/>
+
+<rect class="tp" x="190" y="50" width="112" height="22" rx="11"/>
+<text class="tt" x="246" y="65">flying the route</text>
+
+<rect class="card" x="16" y="82" width="124" height="96" rx="12"/>
+<g class="ic" stroke="#d85a30" transform="translate(67 92) scale(0.9167)"><path d="M21 12h-8a1 1 0 1 0 -1 1v8a9 9 0 0 0 9 -9"/><path d="M16 9a5 5 0 1 0 -7 7"/><path d="M20.486 9a9 9 0 1 0 -11.482 11.495"/></g>
+<text class="n" x="78" y="142">Mission Planner</text>
+<text class="s m" x="78" y="160">the radar</text>
+
+<rect class="card" x="184" y="82" width="124" height="96" rx="12"/>
+<g class="ic" stroke="#1d9e75" transform="translate(235 92) scale(0.9167)"><path d="M16 10h4a2 2 0 0 1 0 4h-4l-4 7h-3l2 -7h-4l-2 2h-3l2 -4l-2 -4h3l2 2h4l-2 -7h3z"/></g>
+<text class="n" x="246" y="142">arduplane</text>
+<text class="s m" x="246" y="160">plane + autopilot</text>
+
+<rect class="card" x="358" y="82" width="124" height="96" rx="12"/>
+<g class="ic" stroke="#888780" transform="translate(409 92) scale(0.9167)"><path d="M7 10h14l-4 -4"/><path d="M17 14h-14l4 4"/></g>
+<text class="n" x="420" y="142">micro_ros_agent</text>
+<text class="s m" x="420" y="160">the intercom</text>
+
+<rect class="card mine" x="532" y="82" width="124" height="96" rx="12"/>
+<g class="ic" stroke="#7f77dd" transform="translate(583 92) scale(0.9167)"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z"/><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5"/></g>
+<text class="n" x="594" y="142">fw_mission</text>
+<text class="s m" x="594" y="160">my navigator</text>
+
+<rect class="card" x="184" y="214" width="140" height="50" rx="12"/>
+<g class="ic" stroke="#888780" transform="translate(196 230) scale(0.7500)"><path d="M8 9l3 3l-3 3"/><path d="M13 15l3 0"/><path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/></g>
+<text class="n st" x="222" y="237">MAVProxy</text>
+<text class="s" x="222" y="253">needed to start</text>
+
+<circle cx="18" cy="298" r="4" fill="#1d9e75"/>
+<text class="s" x="28" y="302">position: where the plane is</text>
+<circle cx="214" cy="298" r="4" fill="#ef9f27"/>
+<text class="s" x="224" y="302">goal: where to fly next</text>
+</svg>
