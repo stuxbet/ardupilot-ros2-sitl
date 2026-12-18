@@ -1,9 +1,9 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>fw_path_planner</name>
+  <name>fixed_wing_path_planner</name>
   <version>0.1.0</version>
-  <description>A* path planner and waypoint follower for an ArduPlane SITL aircraft.</description>
+  <description>A* path planner and waypoint follower for an simulated ArduPlane aircraft.</description>
   <maintainer email="you@example.com">luke</maintainer>
   <license>GPL-3.0-or-later</license>
 
@@ -11,6 +11,9 @@
   <exec_depend>rclpy</exec_depend>
   <exec_depend>ardupilot_msgs</exec_depend>
   <exec_depend>geographic_msgs</exec_depend>
+
+  <!-- Only needed to run the tests in test/. -->
+  <test_depend>python3-pytest</test_depend>
 
   <export>
     <!-- Tells colcon how to build this package: as a Python package. -->

@@ -2,3 +2,5 @@ build.log
 __pycache__/
 *.pyc
 flight.log
+flight_logs/
+.pytest_cache/

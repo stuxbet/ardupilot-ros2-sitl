@@ -1,6 +1,6 @@
 from setuptools import setup
 
-package_name = 'fw_path_planner'
+package_name = 'fixed_wing_path_planner'
 
 setup(
     name=package_name,
@@ -15,12 +15,12 @@ setup(
     zip_safe=True,
     maintainer='luke',
     maintainer_email='you@example.com',
-    description='A* path planner and waypoint follower for an ArduPlane SITL aircraft.',
+    description='A* path planner and waypoint follower for an simulated ArduPlane aircraft.',
     license='GPL-3.0-or-later',
     entry_points={
         'console_scripts': [
-            # `ros2 run fw_path_planner mission` runs main() in mission_node.py.
-            'mission = fw_path_planner.mission_node:main',
+            # `ros2 run fixed_wing_path_planner mission` runs main() in mission_node.py.
+            'mission = fixed_wing_path_planner.mission_node:main',
         ],
     },
 )
