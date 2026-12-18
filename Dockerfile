@@ -5,11 +5,13 @@ FROM ardupilot/ardupilot-dev-ros:latest
 # Stop early if the base image ever moves to a different ROS 2 release.
 RUN test "$ROS_DISTRO" = "humble"
 
-# MAVProxy is not in the base image. SITL waits for it on TCP 5760 before it starts.
+# MAVProxy is not in the base image. The simulator waits for it on TCP 5760 before it starts.
 RUN python3 -m pip install --no-cache-dir -U MAVProxy && mavproxy.py --version
 
 # Get the source: ArduPilot (with submodules) and the micro-ROS agent.
 # ros2.repos is ArduPilot's own list of what a ROS 2 workspace needs.
+# (The workspace keeps its short name, ardu_ws: renaming it would rebuild
+# everything below, which takes about 20 minutes.)
 WORKDIR /root/ardu_ws/src
 RUN wget -q https://raw.githubusercontent.com/ArduPilot/ardupilot/master/Tools/ros2/ros2.repos \
  && vcs import --recursive < ros2.repos
@@ -27,5 +29,5 @@ RUN apt-get update && rosdep update \
 RUN . /opt/ros/humble/setup.sh \
  && colcon build --packages-up-to ardupilot_sitl ardupilot_dds_tests --cmake-args -DBUILD_TESTING=OFF
 
-COPY --chmod=755 start_sim.sh /start_sim.sh
-CMD ["/start_sim.sh"]
+COPY --chmod=755 start_simulator.sh /start_simulator.sh
+CMD ["/start_simulator.sh"]

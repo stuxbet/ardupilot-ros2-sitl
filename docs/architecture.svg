@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 320" width="680" height="320" role="img" aria-labelledby="t d">
 <!-- Icons: Tabler Icons, MIT License, Copyright (c) 2020-2024 Pawel Kuna -->
 <title id="t">How the programs fit together</title>
-<desc id="d">Mission Planner on Windows watches arduplane inside the Docker container ardu-sim. Inside the container, position messages flow from arduplane through micro_ros_agent to the fw_mission node, and goals flow back the other way. MAVProxy is attached to arduplane.</desc>
+<desc id="d">Mission Planner on Windows watches arduplane inside the Docker container ardupilot-simulator. Inside the container, position messages flow from arduplane through micro_ros_agent to the fixed_wing_mission node, and goals flow back the other way. MAVProxy is attached to arduplane.</desc>
 <style>
 .bg{fill:#fff}
 .zone{fill:none;stroke:#9aa4b0;stroke-dasharray:4 4}
@@ -31,7 +31,7 @@
 <rect class="zone" x="8" y="10" width="140" height="268" rx="16"/>
 <text class="s" x="22" y="33">Windows</text>
 <rect class="zone cz" x="168" y="10" width="504" height="268" rx="16"/>
-<text class="s" x="182" y="33">Docker container ardu-sim, inside WSL</text>
+<text class="s" x="182" y="33">Docker container ardupilot-simulator, inside WSL</text>
 
 <line class="ln" x1="140" y1="130" x2="184" y2="130"/>
 <line x1="308" y1="125" x2="358" y2="125" stroke="#1d9e75"/>
@@ -65,7 +65,7 @@
 
 <rect class="card mine" x="532" y="82" width="124" height="96" rx="12"/>
 <g class="ic" stroke="#7f77dd" transform="translate(583 92) scale(0.9167)"><path d="M3 19a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M19 7a2 2 0 1 0 0 -4a2 2 0 0 0 0 4z"/><path d="M11 19h5.5a3.5 3.5 0 0 0 0 -7h-8a3.5 3.5 0 0 1 0 -7h4.5"/></g>
-<text class="n" x="594" y="142">fw_mission</text>
+<text class="n" x="594" y="142" textLength="110" lengthAdjust="spacingAndGlyphs">fixed_wing_mission</text>
 <text class="s m" x="594" y="160">my navigator</text>
 
 <rect class="card" x="184" y="214" width="140" height="50" rx="12"/>

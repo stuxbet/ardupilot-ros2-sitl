@@ -1,6 +1,7 @@
-# Fixed-wing ArduPilot SITL + ROS 2 path planning
+# Fixed-wing ArduPilot simulator + ROS 2 path planning
 
-A simulated ArduPlane aircraft flown from ROS 2. One ROS 2 node plans a path around a
+A simulated ArduPlane aircraft flown from ROS 2. (ArduPilot calls its simulator SITL,
+"software in the loop": the real autopilot code flying a simulated plane.) One ROS 2 node plans a path around a
 no-fly zone with A* and sends the aircraft along it, waypoint by waypoint. Mission Planner
 on Windows shows the flight.
 
@@ -12,7 +13,7 @@ home) to the goal 2400 m north and 600 m east. The zone itself is not drawn on t
 
 ## What runs where
 
-![Animated diagram: Mission Planner on Windows watches arduplane, the autopilot and simulated plane, inside the Docker container ardu-sim. Position flows from arduplane through micro_ros_agent to the fw_mission node, and goals flow back. MAVProxy is attached to arduplane.](docs/architecture.svg)
+![Animated diagram: Mission Planner on Windows watches arduplane, the autopilot and simulated plane, inside the Docker container ardupilot-simulator. Position flows from arduplane through micro_ros_agent to the fixed_wing_mission node, and goals flow back. MAVProxy is attached to arduplane.](docs/architecture.svg)
 
 Teal is the plane's position, about 30 times a second. Amber is the next goal, sent by my
 node, which plans the route with A* and flies it one waypoint at a time. The links:
@@ -20,9 +21,9 @@ node, which plans the route with A* and flies it one waypoint at a time. The lin
 - Mission Planner and `arduplane`: MAVLink over TCP 5762
 - `arduplane` and `micro_ros_agent`: DDS over UDP 2019, which makes ArduPilot the ROS 2
   node `/ap`
-- `micro_ros_agent` and `fw_mission`: ROS 2 topics and services
+- `micro_ros_agent` and `fixed_wing_mission`: ROS 2 topics and services
 
-`start_sim.sh` starts `arduplane`, `micro_ros_agent` and MAVProxy (a headless ground
+`start_simulator.sh` starts `arduplane`, `micro_ros_agent` and MAVProxy (a headless ground
 station the simulator waits for) with one ROS 2 launch file. `fly.sh` builds and starts
 my node.
 
@@ -46,36 +47,52 @@ my node.
 What `./fly.sh` prints (timestamps and progress lines removed):
 
 ```
-Starting >>> fw_path_planner
-Finished <<< fw_path_planner [5.10s]
-[fw_mission]: waiting for ArduPilot (/ap) services
-[fw_mission]: arming (can take a minute while the position estimate settles)
-[fw_mission]: armed. home: lat -35.363262, lon 149.165237, 584 m above sea level
-[fw_mission]: taking off
-[fw_mission]: airborne at 141 m north, -48 m east. planning
-[fw_mission]: A* path, 4 waypoints: [(900, 900), (1500, 900), (1800, 600), (2400, 600)]
-[fw_mission]: waypoint 1/4: 900 m north, 900 m east
-[fw_mission]: reached waypoint 1
-[fw_mission]: waypoint 2/4: 1500 m north, 900 m east
-[fw_mission]: reached waypoint 2
-[fw_mission]: waypoint 3/4: 1800 m north, 600 m east
-[fw_mission]: reached waypoint 3
-[fw_mission]: waypoint 4/4: 2400 m north, 600 m east
-[fw_mission]: reached waypoint 4
-[fw_mission]: closest approach to zone centre: 564 m (zone radius 300 m)
-[fw_mission]: mission complete
+Starting >>> fixed_wing_path_planner
+Finished <<< fixed_wing_path_planner [5.10s]
+[fixed_wing_mission]: waiting for ArduPilot (/ap) services
+[fixed_wing_mission]: arming (can take a minute while the position estimate settles)
+[fixed_wing_mission]: armed. home: latitude -35.363262, longitude 149.165237, 584 m above sea level
+[fixed_wing_mission]: taking off
+[fixed_wing_mission]: airborne at 141 m north, -48 m east. planning
+[fixed_wing_mission]: A* path, 4 waypoints: [(900, 900), (1500, 900), (1800, 600), (2400, 600)]
+[fixed_wing_mission]: waypoint 1/4: 900 m north, 900 m east
+[fixed_wing_mission]: reached waypoint 1
+[fixed_wing_mission]: waypoint 2/4: 1500 m north, 900 m east
+[fixed_wing_mission]: reached waypoint 2
+[fixed_wing_mission]: waypoint 3/4: 1800 m north, 600 m east
+[fixed_wing_mission]: reached waypoint 3
+[fixed_wing_mission]: waypoint 4/4: 2400 m north, 600 m east
+[fixed_wing_mission]: reached waypoint 4
+[fixed_wing_mission]: closest approach to zone centre: 564 m (zone radius 300 m)
+[fixed_wing_mission]: mission complete
 ```
 
 Good to know:
 
 - Every flight needs a fresh simulator: run `./run.sh` again before the next `./fly.sh`,
   then connect Mission Planner again.
-- After "mission complete" the plane flies home and circles there. `docker rm -f ardu-sim`
+- After "mission complete" the plane flies home and circles there. `docker rm -f ardupilot-simulator`
   stops the simulator.
 - The build step prints two "byte-compiling is disabled" warnings. They are harmless.
-- The mission is the block of constants at the top of
-  `fw_path_planner/fw_path_planner/mission_node.py` (`GOAL_NE`, `NO_FLY_ZONES`, ...).
-  Positions are metres north and east of the take-off point.
+- The mission is the `MISSION` block near the top of
+  `fixed_wing_path_planner/fixed_wing_path_planner/mission_node.py` (`goal`,
+  `no_fly_zones`, ...). Positions are metres north and east of the take-off point.
+
+## Flight logs
+
+ArduPilot records every flight in its own log format, a `.BIN` file (attitude, GPS,
+flight mode changes and much more). `./run.sh` makes a new folder for each flight,
+`flight_logs/<date>_<time>/`, and mounts it into the container where `arduplane` writes
+its logs, so the log is still there after the container is gone. `./run.sh` prints the
+folder's path.
+
+- The `.BIN` file appears when the plane is armed, so a folder stays empty if the
+  simulator was started but never flown.
+- To look at one: Mission Planner, **DATA** screen, **DataFlash Logs** tab, **Review a
+  Log**. From Windows the folder is under `\\wsl$\Debian\home\<you>\dev\ardupilot-ros2-sitl\flight_logs`.
+- The files are written by the container's root user, so deleting old ones may need
+  `sudo rm -r flight_logs/<folder>`.
+- `flight_logs/` is in `.gitignore`.
 
 ## 1. What is a ROS 2 package?
 
@@ -84,15 +101,27 @@ A package is the unit ROS 2 code is organised, built and shared in: a directory 
 `ros2 run <package> <executable>`, `from <package> import ...`,
 `colcon build --packages-select <package>`.
 
-This repo has one package, `fw_path_planner/`:
+This repo has one package, `fixed_wing_path_planner/`:
 
 | File | What it is for |
 |---|---|
 | `package.xml` | The manifest: name, version, licence, the packages this one needs (`rclpy`, `ardupilot_msgs`, `geographic_msgs`) and its build type (`ament_python`). This file is what makes the directory a package. |
-| `setup.py` | Install instructions for a Python package: which modules to install, and the entry point `mission = fw_path_planner.mission_node:main`. That line is why `ros2 run fw_path_planner mission` calls `main()` in `mission_node.py`. |
-| `setup.cfg` | Puts the `mission` launcher in `lib/fw_path_planner/`, which is where `ros2 run` looks. |
-| `resource/fw_path_planner` | An empty marker file. Installing it registers the package in the "ament index", the list behind `ros2 pkg list`. |
-| `fw_path_planner/` | The Python code: `planner.py` (A*, no ROS in it) and `mission_node.py` (the node). |
+| `setup.py` | Install instructions for a Python package: which modules to install, and the entry point `mission = fixed_wing_path_planner.mission_node:main`. That line is why `ros2 run fixed_wing_path_planner mission` calls `main()` in `mission_node.py`. |
+| `setup.cfg` | Puts the `mission` launcher in `lib/fixed_wing_path_planner/`, which is where `ros2 run` looks. |
+| `resource/fixed_wing_path_planner` | An empty marker file. Installing it registers the package in the "ament index", the list behind `ros2 pkg list`. |
+| `fixed_wing_path_planner/` | The Python code, one job per file (see the next table). |
+| `test/` | pytest tests for the code that needs no ROS. |
+
+The Python files:
+
+| File | What is in it |
+|---|---|
+| `mission_node.py` | The mission: the `MISSION` settings and `run_mission()`, which reads top to bottom (arm, take off, plan, fly each waypoint, return home). Start reading here. |
+| `ardupilot_connection.py` | `ArduPilotConnection`, the ROS 2 node. Every topic, service and wait is in this file. Its methods (`take_off()`, `fly_to()`, ...) raise `MissionError` when a step fails. |
+| `path_planner.py` | `plan_path()`, the A* planner. No ROS in it. |
+| `coordinate_conversion.py` | Latitude/longitude to metres north/east of home, and back. No ROS in it. |
+| `geometry.py` | `NorthEastPoint`, `NoFlyZone` and distance functions. No ROS in it. |
+| `path_planner_demonstration.py` | Plans one path and draws it as text. |
 
 The container also holds packages written by other people. `ardupilot_msgs` contains only
 message and service definitions (`GlobalPosition.msg`, `ArmMotors.srv`, `ModeSwitch.srv`,
@@ -140,17 +169,17 @@ other, so they build at the same time. `ardupilot_sitl` waits for both, and
   `install/ardupilot_sitl/bin/arduplane`, instead of firmware for a flight controller.
 - `ardupilot_dds_tests` (`ament_python`): Python, so nothing to compile.
 
-**`/root/proj_ws`: my package, built by `fly.sh` before every flight.** Python is not
+**`/root/project_workspace`: my package, built by `fly.sh` before every flight.** Python is not
 compiled. For an `ament_python` package "build" means install. setuptools copies the
-modules to `install/fw_path_planner/lib/python3.10/site-packages/fw_path_planner/` and
-generates the launcher `install/fw_path_planner/lib/fw_path_planner/mission`, a small
-script that imports `fw_path_planner.mission_node` and calls `main()`.
+modules to `install/fixed_wing_path_planner/lib/python3.10/site-packages/fixed_wing_path_planner/` and
+generates the launcher `install/fixed_wing_path_planner/lib/fixed_wing_path_planner/mission`, a small
+script that imports `fixed_wing_path_planner.mission_node` and calls `main()`.
 
 **Sourcing.** A built workspace is invisible until its `install/setup.bash` is sourced.
 That script adds the workspace to environment variables (`AMENT_PREFIX_PATH`,
 `PYTHONPATH`, ...), which is how `ros2 run` finds the package and Python finds the
 modules. `fly.sh` sources three layers, each on top of the last: `/opt/ros/humble` (ROS 2
-itself), `/root/ardu_ws/install` (ArduPilot's packages), `/root/proj_ws/install` (mine).
+itself), `/root/ardu_ws/install` (ArduPilot's packages), `/root/project_workspace/install` (mine).
 
 ## 3. How does a node work?
 
@@ -164,14 +193,15 @@ Nodes find each other automatically (DDS discovery). Two ends are connected when
 the same name, the same message type and compatible quality-of-service settings. There is
 no central server.
 
-`mission_node.py` is one node, `fw_mission`. ArduPilot is another, `/ap`.
+`ArduPilotConnection` in `ardupilot_connection.py` is one node, `fixed_wing_mission`.
+ArduPilot is another, `/ap`.
 
-| In `mission_node.py` | What it does |
+| In `ardupilot_connection.py` (and `main()` in `mission_node.py`) | What it does |
 |---|---|
 | `rclpy.init()` | Starts ROS 2 in this process. |
-| `class MissionNode(Node)`, `super().__init__('fw_mission')` | Creates the node and names it. |
-| `create_subscription(GeoPoseStamped, '/ap/geopose/filtered', self.on_geopose, qos)` | "Call `on_geopose` for every position message." ArduPilot sends about 30 a second. |
-| `create_publisher(GlobalPosition, '/ap/cmd_gps_pose', 1)`, then `goal_pub.publish(goal)` | Sends a position goal. ArduPilot flies to it when in GUIDED mode. |
+| `class ArduPilotConnection(Node)`, `super().__init__(node_name)` | Creates the node and names it (`main()` passes `'fixed_wing_mission'`). |
+| `create_subscription(GeoPoseStamped, '/ap/geopose/filtered', self.on_position_message, best_effort_quality_of_service)` | "Call `on_position_message` for every position message." ArduPilot sends about 30 a second. |
+| `create_publisher(GlobalPosition, '/ap/cmd_gps_pose', 1)`, then `goal_publisher.publish(goal)` | Sends a position goal. ArduPilot flies to it when in GUIDED mode. |
 | `create_client(ArmMotors, '/ap/arm_motors')`, `create_client(ModeSwitch, '/ap/mode_switch')`, then `call_async(request)` | Sends a request (arm, change mode) and returns a future that completes when the response arrives. |
 | `rclpy.spin_once(self, ...)` | **Spinning**: waits for incoming data and runs the matching callback. |
 
@@ -181,7 +211,8 @@ Two things to know:
    every wait in this node is `spin_for()`, a loop around `rclpy.spin_once()`, never
    `time.sleep()`. Most nodes call `rclpy.spin(node)` once and do all their work in
    callbacks and timers. This one spins in small steps so the mission reads top to bottom
-   in `run()`.
+   in `run_mission()`. Every wait with a time limit goes through one method,
+   `keep_trying_until_it_succeeds()`.
 2. **Quality of service has to match.** ArduPilot publishes its position "best effort"
    (nothing is re-sent). A subscription with the default "reliable" setting would be
    matched with nothing and receive nothing, without any error. So the subscription asks
@@ -190,9 +221,9 @@ Two things to know:
 Look at the running system while the simulator is up:
 
 ```bash
-docker exec -it ardu-sim bash
+docker exec -it ardupilot-simulator bash
 source /opt/ros/humble/setup.bash && source /root/ardu_ws/install/setup.bash
-ros2 node list        # /ap, plus /fw_mission during a flight
+ros2 node list        # /ap, plus /fixed_wing_mission during a flight
 ros2 node info /ap    # its publishers, subscribers and services
 ros2 topic echo /ap/geopose/filtered --qos-reliability best_effort --once
 ```
@@ -211,15 +242,22 @@ ros2 topic echo /ap/geopose/filtered --qos-reliability best_effort --once
 
 ## How the planner works
 
-`planner.py` is A* on a 300 m grid with 8 neighbours per cell. A cell is blocked when it
-is within the zone's radius plus 250 m of a zone centre. The cost is distance travelled
+`path_planner.py` is A* on a 300 m grid with 8 neighbours per cell. A cell is blocked when
+it is within the zone's radius plus 250 m of a zone centre. The cost is distance travelled
 and the heuristic is the straight-line distance to the goal. Cells in a straight line are
 dropped, so only the corners are sent to the aircraft. The grid is coarse on purpose:
 every step is a leg the plane can fly comfortably (it circles a waypoint at an 80 m
 radius), so the path needs no smoothing.
 
-Try it without ROS:
+`plan_path()` is three steps, each its own piece of code: `PlanningGrid` marks the blocked
+cells, `find_shortest_path_of_cells()` is the A* search, and `keep_only_the_corners()`
+drops the cells in a straight line.
+
+Try it without ROS. The first command draws a planned path as text, the second runs the
+tests (it needs `pip install pytest`):
 
 ```bash
-python3 fw_path_planner/fw_path_planner/planner.py
+cd fixed_wing_path_planner
+python3 -m fixed_wing_path_planner.path_planner_demonstration
+python3 -m pytest
 ```
